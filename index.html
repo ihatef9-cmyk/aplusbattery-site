@@ -1,73 +1,143 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b5ed7"><title>로케트 배터리 차종 검색</title>
-<style>
-:root{--bg:#f4f6f9;--card:#fff;--tx:#14181f;--mu:#5d6675;--ln:#dfe4ec;--pr:#0b5ed7;--pt:#fff;--agm:#7a3cff;--wn:#a15c00;--wb:#fff3dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141a;--card:#1a2029;--tx:#eef1f6;--mu:#9aa5b5;--ln:#2b3442;--pr:#5b9dff;--pt:#07101f;--agm:#b79bff;--wn:#ffcf7a;--wb:#3a2c10}}
-:root[data-theme="dark"]{--bg:#10141a;--card:#1a2029;--tx:#eef1f6;--mu:#9aa5b5;--ln:#2b3442;--pr:#5b9dff;--pt:#07101f;--agm:#b79bff;--wn:#ffcf7a;--wb:#3a2c10}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,"Noto Sans KR","Malgun Gothic",sans-serif}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding:10px 12px 8px;border-bottom:1px solid var(--ln)}
-h1{font-size:15px;margin:0 0 6px;color:var(--mu);font-weight:600}
-.sb{display:flex;gap:8px}.sb input{flex:1;min-width:0;font-size:20px;padding:12px 14px;border-radius:12px;border:2px solid var(--pr);background:var(--card);color:var(--tx)}
-button{font:inherit;cursor:pointer}.sb button{width:52px;border-radius:12px;border:0;background:var(--pr);color:var(--pt);font-size:22px}
-.ch{display:flex;gap:6px;overflow-x:auto;padding:8px 0 0}.ch button{white-space:nowrap;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 12px;font-size:14px}
-.ch button.on{background:var(--pr);color:var(--pt);border-color:var(--pr)}
-main{padding:10px 12px 40px;max-width:900px;margin:0 auto}
-.info{color:var(--mu);font-size:14px;margin:6px 2px}.fix{background:var(--wb);color:var(--wn);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:15px}
-h2{font-size:17px;margin:16px 2px 6px}h2 small{color:var(--mu);font-weight:400;font-size:13px}
-.r{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:6px 0;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
-.d{font-size:15px}.code{font-size:22px;font-weight:800;color:var(--pr);text-align:right;letter-spacing:.3px}
-.s{color:var(--mu);font-size:13px}.s b{color:var(--tx)}.b{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin-left:4px;border:1px solid var(--ln)}
-.agm{color:var(--agm);border-color:var(--agm)}.w{grid-column:1/3;background:var(--wb);color:var(--wn);border-radius:8px;padding:5px 9px;font-size:13px}
-.n{grid-column:1/3;color:var(--mu);font-size:12px}.more{display:block;margin:14px auto;padding:10px 22px;border-radius:10px;border:1px solid var(--pr);background:none;color:var(--pr)}
-footer{color:var(--mu);font-size:12px;margin-top:20px}
-</style></head><body>
-<header><h1>🔋 로케트 배터리 차종 검색 · 원주</h1>
-<div class="sb"><input id="q" type="search" placeholder="차종 입력 (예: 아반떼, 스타렉스, volvo)" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="mic" title="음성 입력">🎤</button></div>
-<div class="ch" id="c1"></div><div class="ch" id="c2"></div></header>
-<main><div id="info" class="info"></div><div id="out"></div>
-<footer id="foot"><div id="stat"></div>참고용 자료입니다. 트림·옵션·ISG 유무·단자 방향(L/R)에 따라 달라질 수 있으니 장착된 기존 배터리 라벨을 꼭 확인하세요. 주황색 표시는 자료 간 불일치 또는 미확인 항목입니다.</footer></main>
-<script>
-let D=[];
-const API_URL='https://script.google.com/macros/s/AKfycbzRZoNkma-FiPwg7ZgpI9BGwah4mz4kGgZeTxD8KvdfO8831MXhP17TeEU43TbCofg_vg/exec';
-const CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JU='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',JO=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-const LOOSE={'ㅐ':'ㅔ','ㅒ':'ㅖ','ㅕ':'ㅓ','ㅖ':'ㅔ','ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
-function jm(s){let o='';for(const ch of s){const c=ch.charCodeAt(0)-44032;if(c>=0&&c<11172){o+=CH[Math.floor(c/588)]+JU[Math.floor(c%588/28)]+JO[c%28]}else o+=ch}return o.replace(/[ㄲㄸㅃㅆㅉㅐㅒㅕㅖ]/g,m=>LOOSE[m])}
-const norm=s=>jm(String(s).toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎㅏ-ㅣ]/g,''));
-function fz(p,t){if(t.indexOf(p)>=0)return 0;const m=p.length,n=t.length;let a=new Array(n+1).fill(0),b=new Array(n+1);for(let i=1;i<=m;i++){b[0]=i;for(let j=1;j<=n;j++)b[j]=Math.min(a[j]+1,b[j-1]+1,a[j-1]+(p[i-1]===t[j-1]?0:1));[a,b]=[b,a]}return Math.min(...a)}
-const BR={'현대':'hyundai','기아':'kia 기아차','르노':'renault 삼성 르노삼성 sm','쌍용':'ssangyong kgm kg모빌리티 케이지엠 쌍용','쉐보레':'chevrolet chevy 대우 지엠 gm','제네시스':'genesis','벤츠':'benz mercedes 메르세데스 mb','BMW':'bmw 비엠 비엠더블유 비앰','아우디':'audi','폭스바겐':'vw volkswagen 폭스바겐 폭바','볼보':'volvo','토요타':'toyota 도요타','렉서스':'lexus','혼다':'honda','닛산':'nissan','인피니티':'infiniti','지프':'jeep','링컨':'lincoln','포드':'ford','크라이슬러':'chrysler','랜드로버':'landrover 레인지로버 range rover','재규어':'jaguar','캐딜락':'cadillac','푸조':'peugeot','미니':'mini cooper','시트로엥':'citroen','험머':'hummer'};
-const EN={'아반떼':'avante elantra','쏘나타':'sonata 소나타','그랜저':'grandeur 그랜져','싼타페':'santafe 산타페','투싼':'tucson','포터':'porter','봉고':'bongo','스타렉스':'starex 그랜드스타렉스 grandstarex','팰리세이드':'palisade','카니발':'carnival','쏘렌토':'sorento 소렌토','스포티지':'sportage','모닝':'morning','레이':'ray','마이티':'mighty','카운티':'county','메가트럭':'megatruck','크루즈':'cruze 크루저 쿠르즈','말리부':'malibu','스파크':'spark','티볼리':'tivoli','렉스턴':'rexton','코란도':'korando','토레스':'torres','캐스퍼':'casper','아이오닉':'ioniq','코나':'kona','스타리아':'staria','쏠라티':'solati 솔라티','다마스':'damas','라보':'labo','마티즈':'matiz','트랙스':'trax','이쿼녹스':'equinox','트레일블레이저':'trailblazer','쏘울':'soul','셀토스':'seltos','니로':'niro','모하비':'mohave','베라크루즈':'veracruz','테라칸':'terracan','타이탄':'titan','엑시언트':'xcient','파비스':'pavise','에쿠스':'equus','제네시스':'genesis','액티언':'actyon','무쏘':'musso','체어맨':'chairman','리베로':'libero'};
-const OPT=['디올뉴','더뉴','올뉴','그랜드','뉴','디','new','all','the','더','올'].sort((a,b)=>b.length-a.length);
-const SYN={'휘발유':'가솔린','gasoline':'가솔린','gas':'가솔린','diesel':'디젤','경유':'디젤','hybrid':'하이브리드','hev':'하이브리드','전기차':'전기','ev':'전기','엘피지':'LPG'};
-function prep(){D.forEach(r=>{let x=r.k+' '+r.m+' '+r.d;for(const k in BR)if(r.k.includes(k))x+=' '+BR[k];for(const k in EN)if((r.m+r.d).includes(k))x+=' '+EN[k];r.h=norm(x);r.raw=x.toLowerCase().replace(/\s/g,'');r.jm=norm(r.m)});}
-const st={cat:'',fuel:'',agm:false};
-function parse(q){let ys=null,toks=[];for(let t of q.toLowerCase().split(/\s+/).filter(Boolean)){let m=t.match(/^((?:19|20)\d{2}|\d{2})년?식?$/);if(m&&(t.includes('년')||t.length===4)){let y=+m[1];if(y<100)y+=y<=40?2000:1900;ys=y;continue}t=SYN[t]||t;for(const w of OPT)if(t.startsWith(w)&&t.length>w.length+1){t=t.slice(w.length);break}if(OPT.includes(t)&&q.trim().split(/\s+/).length>1)continue;toks.push(t)}return{ys,toks}}
-function search(q){const{ys,toks}=parse(q);let pool=D.filter(r=>(!st.cat||r.g===st.cat)&&(!st.fuel||!r.f.length||r.f.includes(st.fuel))&&(!st.agm||/AGM/i.test(r.r+r.c))&&(!ys||!r.y1||(r.y1<=ys&&ys<=r.y2)));
-if(!toks.length)return{rows:q.trim()?pool:[],fixed:false};
-const tp=toks.map(t=>{const p=norm(t),L=p.length;return{p,e:L<=3?0:L<=4?1:L<=9?2:3}});
-let sc=pool.map(r=>{let tot=0;for(const t of tp){const d=fz(t.p,r.h);if(d>t.e){tot=-1;break}tot+=d}return[r,tot]}).filter(x=>x[1]>=0);
-if(!sc.length&&tp.length>1){sc=pool.map(r=>{let n=0,tot=0;for(const t of tp){const d=fz(t.p,r.h);if(d<=t.e){n++;tot+=d}}return[r,n?tot-n*10:-99]}).filter(x=>x[1]!==-99)}
-if(!sc.length)return{rows:[],fixed:false,sug:suggest(tp[0].p)};
-const mn=Math.min(...sc.map(x=>x[1]));sc=sc.filter(x=>x[1]===mn);const p0=tp[0].p;sc.sort((a,b)=>{const f=r=>r.jm.startsWith(p0)?0:r.jm.includes(p0)?1:2;return f(a[0])-f(b[0])||(a[0].k+a[0].m<b[0].k+b[0].m?-1:a[0].k+a[0].m>b[0].k+b[0].m?1:0)});return{rows:sc.map(x=>x[0]),fixed:mn>0||!sc.some(x=>toks.every(t=>x[0].raw.includes(t)))}}
-function suggest(p){const u=[...new Set(D.map(r=>r.m))].map(m=>[m,fz(p,norm(m))]).sort((a,b)=>a[1]-b[1]).slice(0,5);return u.map(x=>x[0])}
-const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let cur=[],shown=0;
-function row(r){const t=r.r&&/\d/.test(r.r)?r.r:(r.r||'-');const tag=/AGM/i.test(r.r+r.c)?'<span class="b agm">AGM</span>':'';
-return`<div class="r"><div class="d">${esc(r.d)}${tag}${r.isg?'<span class="b">ISG</span>':''}</div><div class="code">${esc(t)}</div><div class="s">${r.a?'<b>'+r.a+'Ah</b> · ':''}${r.c?'델코 <b>'+esc(r.c)+'</b> · ':''}${esc(r.k)}</div><div></div>${r.w?'<div class="w">⚠ '+esc(r.w)+'</div>':''}${r.n?'<div class="n">'+esc(r.n)+'</div>':''}</div>`}
-function draw(more){const o=document.getElementById('out');if(!more){shown=0;o.innerHTML=''}const nx=cur.slice(shown,shown+120);let last=o.dataset.last||'';if(!more)last='';let h='';for(const r of nx){const key=r.k+'|'+r.m;if(key!==last){h+=`<h2>${esc(r.m)} <small>${esc(r.k)}</small></h2>`;last=key}h+=row(r)}o.dataset.last=last;o.querySelector('.more')?.remove();o.insertAdjacentHTML('beforeend',h);shown+=nx.length;if(shown<cur.length){o.insertAdjacentHTML('beforeend','<button class="more" id="mb">더 보기 ('+(cur.length-shown)+'건)</button>');document.getElementById('mb').onclick=()=>draw(true)}}
-function run(){const q=document.getElementById('q').value,res=search(q),i=document.getElementById('info');cur=res.rows;let m='';
-if(!q.trim())m='차종을 입력하세요. 총 '+D.length+'건 수록.';else if(!cur.length)m='결과 없음'+(res.sug?'. 혹시 이 차종인가요? '+res.sug.join(', '):'.');else{const ms=[...new Set(cur.map(r=>r.m))];m=cur.length+'건 · '+ms.length+'개 차종';if(res.fixed)m='<div class="fix">‘'+esc(q)+'’ → ‘'+esc(ms.slice(0,3).join(', '))+'’ 보정 찾기</div>'+m}
-i.innerHTML=m;draw(false)}
-function chips(id,list,key,all){const e=document.getElementById(id);e.innerHTML='';for(const [v,l] of list){const b=document.createElement('button');b.textContent=l;b.className=(st[key]===v)?'on':'';b.onclick=()=>{st[key]=(st[key]===v&&v!==''?'':v);chips(id,list,key);run()};e.appendChild(b)}}
-chips('c1',[['','전체'],['국산','국산차'],['수입','수입차'],['상용','상용·버스']],'cat');chips('c2',[['가솔린','가솔린'],['디젤','디젤'],['LPG','LPG'],['하이브리드','하이브리드'],['전기','전기']],'fuel');
-const ab=document.createElement('button');ab.textContent='AGM만';ab.onclick=()=>{st.agm=!st.agm;ab.className=st.agm?'on':'';run()};document.getElementById('c2').appendChild(ab);
-let tm;document.getElementById('q').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,120)};
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('mic');
-if(SR){mic.onclick=()=>{try{const r=new SR();r.lang='ko-KR';r.onresult=e=>{document.getElementById('q').value=e.results[0][0].transcript;run()};r.start()}catch(e){}}}else mic.style.display='none';
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>로케트 배터리 차종 검색</title>
+    <style>
+        :root{--p:#c30;--b:#222;--g:#666;--bg:#f4f4f4}
+        *{box-sizing:border-box;margin:0;padding:0;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+        body{background:var(--bg);color:var(--b);padding-bottom:20px;line-height:1.4}
+        header{background:var(--b);color:#fff;padding:20px;text-align:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 5px rgba(0,0,0,0.2)}
+        header h1{font-size:1.2rem;margin-bottom:10px;font-weight:800;letter-spacing:-0.5px}
+        .search-container{background:#fff;padding:15px;margin:10px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+        #q{width:100%;padding:12px 15px;border:2px solid #ddd;border-radius:8px;font-size:1.1rem;outline:none;transition:border-color 0.2s}
+        #q:focus{border-color:var(--p)}
+        #stat{font-size:0.8rem;color:var(--g);margin-top:8px;text-align:right}
+        #res{padding:0 10px}
+        .card{background:#fff;margin-bottom:12px;padding:15px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,0.05);border-left:5px solid var(--p)}
+        .card .maker{font-size:0.8rem;color:var(--g);font-weight:600}
+        .card .model{font-size:1.1rem;font-weight:800;margin:4px 0 8px;color:#000}
+        .card .info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+        .card .label{font-size:0.75rem;color:var(--g);margin-bottom:2px}
+        .card .val{font-size:0.95rem;font-weight:700;color:var(--b);background:#f9f9f9;padding:6px 10px;border-radius:6px}
+        .card .rocket{color:var(--p)}
+        .card .etc{grid-column:span 2;font-size:0.85rem;color:#d30;background:#fff5f5;padding:8px;border-radius:6px;margin-top:4px}
+        .card .fuel-isg{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+        .card .badge{font-size:0.7rem;padding:2px 6px;border-radius:4px;background:#eee;color:var(--g);font-weight:600}
+        .card .badge.isg{background:#e3f2fd;color:#1976d2}
+        .card .badge.fuel{background:#f1f8e9;color:#558b2f}
+        .no-res{text-align:center;padding:40px;color:var(--g);font-size:0.9rem}
+        .loader{text-align:center;padding:40px;color:var(--p);font-weight:700}
+    </style>
+</head>
+<body>
+    <header>
+        <h1>A+ 밧데리 전문점 · 원주</h1>
+        <div class="search-container">
+            <input type="text" id="q" placeholder="차종을 검색하세요 (예: i30, 그랜저)" autocomplete="off">
+            <div id="stat">데이터를 불러오는 중...</div>
+        </div>
+    </header>
 
-async function init(){const s=document.getElementById('stat');s.textContent='데이터를 불러오는 중...';try{const x=await fetch(API_URL);if(!x.ok)throw 0;const raw=await x.json();D=raw.map(r=>({k:r.제조사,m:r.모델,d:r.상세모델,a:r.용량,r:r.로케트,c:r.델코,g:r.구분,f:(r.연료||'').split(/[,/·\s]+/).filter(Boolean),y1:parseInt(r.시작연도)||0,y2:parseInt(r.종료연도)||0,w:r.주의사항,n:r.비고,isg:r.ISG여부==='Y'||r.ISG여부===true}));prep();s.textContent='데이터: 실시간 구글 시트 · '+D.length+'건';run()}catch(e){s.textContent='데이터 로드 실패. 시트 배포 설정을 확인하세요.';}}
-init();
-</script></body></html>
+    <div id="res"></div>
+
+    <script>
+        let D = [];
+        // 구글 시트 공개 CSV URL (확정 시트)
+        const SHEET_ID = '1ZbDTpy_-L7K6X6eGIXUUktUygeRl-iuvdyPDAOfocZs';
+        const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=%ED%99%95%EC%A0%95`;
+
+        function parseCSV(text) {
+            const lines = text.split(/\r?\n/);
+            const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+            return lines.slice(1).filter(l => l.trim()).map(line => {
+                const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.replace(/^"|"$/g, '').trim());
+                let obj = {};
+                headers.forEach((h, i) => obj[h] = values[i] || '');
+                return obj;
+            });
+        }
+
+        async function init() {
+            const s = document.getElementById('stat');
+            const r = document.getElementById('res');
+            r.innerHTML = '<div class="loader">로딩 중...</div>';
+            
+            try {
+                const res = await fetch(CSV_URL);
+                if (!res.ok) throw new Error('Network error');
+                const text = await res.text();
+                const raw = parseCSV(text);
+                
+                // 데이터 매핑 (시트 헤더와 연결)
+                D = raw.map(r => ({
+                    k: r['제조사'] || '',
+                    m: r['모델'] || '',
+                    d: r['상세모델'] || '',
+                    a: r['용량'] || '',
+                    r: r['로케트'] || '',
+                    c: r['델코'] || '',
+                    g: r['구분'] || '',
+                    f: (r['연료'] || '').split(/[,/·\s]+/).filter(Boolean),
+                    y1: parseInt(r['시작연도']) || 0,
+                    y2: parseInt(r['종료연도']) || 0,
+                    w: r['주의사항'] || '',
+                    n: r['비고'] || '',
+                    isg: (r['ISG여부'] || r['ISG'] || '').toUpperCase() === 'Y'
+                }));
+                
+                s.textContent = `데이터: 실시간 구글 시트 · ${D.length}건`;
+                r.innerHTML = '';
+                run('');
+            } catch (e) {
+                console.error(e);
+                s.textContent = '데이터 로드 실패. 시트 공유 설정을 확인하세요.';
+                r.innerHTML = '<div class="no-res">데이터를 가져올 수 없습니다.</div>';
+            }
+        }
+
+        function run(q) {
+            const r = document.getElementById('res');
+            const filtered = D.filter(i => 
+                i.m.includes(q) || i.d.includes(q) || i.k.includes(q)
+            ).slice(0, 50);
+
+            if (filtered.length === 0) {
+                r.innerHTML = '<div class="no-res">검색 결과가 없습니다.</div>';
+                return;
+            }
+
+            r.innerHTML = filtered.map(i => `
+                <div class="card">
+                    <div class="maker">${i.k} ${i.g}</div>
+                    <div class="model">${i.m} <span style="font-size:0.9rem; font-weight:400; color:#666">${i.d}</span></div>
+                    <div class="fuel-isg">
+                        ${i.f.map(f => `<span class="badge fuel">${f}</span>`).join('')}
+                        ${i.isg ? '<span class="badge isg">ISG</span>' : ''}
+                        <span class="badge">${i.y1}${i.y2 ? '~'+i.y2 : ''}년</span>
+                    </div>
+                    <div class="info">
+                        <div>
+                            <div class="label">로케트 배터리</div>
+                            <div class="val rocket">${i.r || '-'}</div>
+                        </div>
+                        <div>
+                            <div class="label">델코 배터리</div>
+                            <div class="val">${i.c || '-'}</div>
+                        </div>
+                        <div style="grid-column: span 2">
+                            <div class="label">권장 용량</div>
+                            <div class="val">${i.a || '-'} Ah</div>
+                        </div>
+                        ${(i.w || i.n) ? `<div class="etc">${i.w} ${i.n}</div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('q').addEventListener('input', e => run(e.target.value.trim()));
+        init();
+    </script>
+</body>
+</html>
